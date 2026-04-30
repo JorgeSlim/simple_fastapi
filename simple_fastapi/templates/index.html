@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Dashboard{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <h2 class="text-center mb-4">Product Inventory</h2>
+
+        <div class="card shadow-sm mb-5 border-0">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Add New Item</h5>
+            </div>
+            <div class="card-body">
+                <form action="/add" method="post" class="row g-3">
+                    <div class="col-md-5">
+                        <input type="text" name="name" class="form-control" placeholder="Item Name" required>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" name="description" class="form-control" placeholder="Description" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Add Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover bg-white mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>{{ item.description }}</td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{item.id}}">
+                                    Edit
+                                </button>
+                                <a href="/delete/{{ item.id }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for item in items %}
+<div class="modal fade" id="editModal{{item.id}}" tabindex="-1" aria-labelledby="label{{item.id}}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="/update/{{item.id}}" method="post" class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="label{{item.id}}">Edit Item #{{ item.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Item Name</label>
+                    <input type="text" name="name" class="form-control" value="{{item.name}}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Description</label>
+                    <textarea name="description" class="form-control" rows="3" required>{{item.description}}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
